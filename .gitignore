@@ -1,0 +1,62 @@
+
+# ==============================
+# React Frontend
+# ==============================
+
+# Dependencies
+node_modules/
+
+# React build files
+dist/
+build/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# ==============================
+# Spring Boot Backend
+# ==============================
+
+# Maven build files
+target/
+
+# Gradle build files
+.gradle/
+**/build/
+
+# Java compiled files
+*.class
+
+# Spring Boot logs
+*.log
+logs/
+
+# Environment and secrets
+application-local.properties
+application-local.yml
+application-dev.properties
+application-dev.yml
+
+# ==============================
+# IDE
+# ==============================
+
+.vscode/
+.idea/
+*.iml
+
+# ==============================
+# Operating System
+# ==============================
+
+.DS_Store
+Thumbs.db
+
+# ==============================
+# Miscellaneous
+# ==============================
+
+*.tmp
+*.bak
