@@ -1,3 +1,4 @@
+
 package com.vinay7.billingsoftwaresb.service.impl;
 
 import com.vinay7.billingsoftwaresb.entity.CategoryEntity;
@@ -5,23 +6,35 @@ import com.vinay7.billingsoftwaresb.io.CategoryRequest;
 import com.vinay7.billingsoftwaresb.io.CategoryResponse;
 import com.vinay7.billingsoftwaresb.repository.CategoryRepository;
 import com.vinay7.billingsoftwaresb.service.CategoryService;
+import com.vinay7.billingsoftwaresb.service.FileUploadService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class CategoryServiceImpl implements CategoryService {
 
     private final CategoryRepository categoryRepository;
+    private final FileUploadService fileUploadService;
 
     @Override
-    public CategoryResponse add(CategoryRequest request) {
+    public CategoryResponse add(CategoryRequest request, MultipartFile file) {
+
+        String imgUrl = null;
+
+        if (file != null && !file.isEmpty()) {
+            imgUrl = fileUploadService.uploadFile(file);
+        }
+
         CategoryEntity newCategory = convertToEntity(request);
+        newCategory.setImgUrl(imgUrl);
+
         newCategory = categoryRepository.save(newCategory);
+
         return convertToResponse(newCategory);
     }
 
@@ -29,48 +42,64 @@ public class CategoryServiceImpl implements CategoryService {
     public List<CategoryResponse> read() {
         return categoryRepository.findAll()
                 .stream()
-                .map(categoryEntity -> convertToResponse(categoryEntity))
-                .collect(Collectors.toList());
+                .map(this::convertToResponse)
+                .toList();
     }
 
     @Override
     public void delete(String categoryId) {
+
         CategoryEntity existingCategory = categoryRepository.findByCategoryId(categoryId)
-                .orElseThrow(() -> new RuntimeException("Category not found: "+ categoryId));
+                .orElseThrow(() -> new RuntimeException(
+                        "Category not found: " + categoryId
+                ));
+
+        if (existingCategory.getImgUrl() != null
+                && !existingCategory.getImgUrl().isBlank()) {
+            fileUploadService.deleteFile(existingCategory.getImgUrl());
+        }
+
         categoryRepository.delete(existingCategory);
     }
 
     @Override
-    public CategoryResponse edit(String categoryId, CategoryRequest request) {
+    public CategoryResponse edit(String categoryId, CategoryRequest request, MultipartFile file) {
+
         CategoryEntity existingCategory = categoryRepository.findByCategoryId(categoryId)
-                .orElseThrow(() -> new RuntimeException("Category not found with id: " + categoryId));
+                .orElseThrow(() -> new RuntimeException(
+                        "Category not found with id: " + categoryId
+                ));
 
         existingCategory.setName(request.getName());
         existingCategory.setDescription(request.getDescription());
         existingCategory.setBgColor(request.getBgColor());
 
+        String oldImgUrl = existingCategory.getImgUrl();
+
+        if (file != null && !file.isEmpty()) {
+            String newImgUrl = fileUploadService.uploadFile(file);
+            existingCategory.setImgUrl(newImgUrl);
+        }
+
         existingCategory = categoryRepository.save(existingCategory);
 
-        return CategoryResponse.builder()
-                .categoryId(existingCategory.getCategoryId())
-                .name(existingCategory.getName())
-                .description(existingCategory.getDescription())
-                .bgColor(existingCategory.getBgColor())
-                .imgUrl(existingCategory.getImgUrl())
-                .createdAt(existingCategory.getCreatedAt())
-                .updatedAt(existingCategory.getUpdatedAt())
-                .build();
+        if (file != null && !file.isEmpty()
+                && oldImgUrl != null && !oldImgUrl.isBlank()) {
+            fileUploadService.deleteFile(oldImgUrl);
+        }
+
+        return convertToResponse(existingCategory);
     }
 
-    private CategoryResponse convertToResponse(CategoryEntity newCategory) {
+    private CategoryResponse convertToResponse(CategoryEntity category) {
         return CategoryResponse.builder()
-                .categoryId(newCategory.getCategoryId())
-                .name(newCategory.getName())
-                .description(newCategory.getDescription())
-                .bgColor(newCategory.getBgColor())
-                .imgUrl(newCategory.getImgUrl())
-                .createdAt(newCategory.getCreatedAt())
-                .updatedAt(newCategory.getUpdatedAt())
+                .categoryId(category.getCategoryId())
+                .name(category.getName())
+                .description(category.getDescription())
+                .bgColor(category.getBgColor())
+                .imgUrl(category.getImgUrl())
+                .createdAt(category.getCreatedAt())
+                .updatedAt(category.getUpdatedAt())
                 .build();
     }
 
