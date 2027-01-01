@@ -1,18 +1,24 @@
+import { useState } from 'react';
 import CategoryForm from '../../components/CategoryForm/CategoryForm';
 import CategoryList from '../../components/CategoryList/CategoryList';
 import './ManageCategory.css';
 
 const ManageCategory = () => {
-    return(
+    const [editingCategory, setEditingCategory] = useState(null);
+
+    return (
         <div className="category-container text-light">
             <div className="left-column">
-                <CategoryForm/>
+                <CategoryForm
+                    editingCategory={editingCategory}
+                    setEditingCategory={setEditingCategory}
+                />
             </div>
             <div className="right-column">
-                <CategoryList/>
+                <CategoryList setEditingCategory={setEditingCategory} />
             </div>
         </div>
-    )
-}
+    );
+};
 
 export default ManageCategory;

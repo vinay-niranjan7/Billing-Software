@@ -5,9 +5,11 @@ import ManageCategory from "./pages/ManageCategory/ManageCategory"
 import ManageStaff from "./pages/ManageStaff/ManageStaff"
 import ManageItems from './pages/ManageItems/ManageItems'
 import Explore from "./pages/Explore/Explore"
+import { Toaster } from "react-hot-toast"
 const App = () => {
   return (
     <div>
+      <Toaster/>
       <Menubar/>
       <Routes>
           <Route path="/dashboard" element={<Dashboard/>}/>
