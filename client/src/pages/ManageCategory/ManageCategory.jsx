@@ -10,6 +10,7 @@ const ManageCategory = () => {
         <div className="category-container text-light">
             <div className="left-column">
                 <CategoryForm
+                    key={editingCategory?.categoryId || "new"}
                     editingCategory={editingCategory}
                     setEditingCategory={setEditingCategory}
                 />

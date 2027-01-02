@@ -7,16 +7,21 @@ import toast from "react-hot-toast"
 const CategoryList = ({ setEditingCategory }) => {
   const { categories, setCategories } = useContext(AppContext);
   const [searchTerm, setSearchTerm] = useState('');
+  const [categoryToDelete, setCategoryToDelete] = useState(null);
 
   const filteredCategories = categories.filter(category =>
     category.name.toLowerCase().includes(searchTerm.toLowerCase())
-  )
+  );
 
-  const deleteByCategoryId = async (categoryId) => {
+  const confirmDelete = async () => {
+    if (!categoryToDelete) return;
+
     try {
-      const response = await deleteCategory(categoryId);
+      const response = await deleteCategory(categoryToDelete.categoryId);
       if (response.status === 204) {
-        const updatedCategories = categories.filter(category => category.categoryId !== categoryId);
+        const updatedCategories = categories.filter(
+          category => category.categoryId !== categoryToDelete.categoryId
+        );
         setCategories(updatedCategories);
         toast.success("Category deleted");
       } else {
@@ -25,8 +30,10 @@ const CategoryList = ({ setEditingCategory }) => {
     } catch (error) {
       console.error(error);
       toast.error("Unable to delete category");
+    } finally {
+      setCategoryToDelete(null);
     }
-  }
+  };
 
   return (
     <div className="category-list-container" style={{ height: '100vh', overflowY: 'auto', overflowX: 'hidden' }}>
@@ -46,6 +53,7 @@ const CategoryList = ({ setEditingCategory }) => {
           </span>
         </div>
       </div>
+
       <div className="row g-3 pe-2">
         {filteredCategories.map((category, index) => (
           <div key={index} className="col-12">
@@ -67,7 +75,7 @@ const CategoryList = ({ setEditingCategory }) => {
                   </button>
                   <button
                     className="btn btn-danger btn-sm"
-                    onClick={() => deleteByCategoryId(category.categoryId)}
+                    onClick={() => setCategoryToDelete(category)}
                   >
                     <i className="bi bi-trash"></i>
                   </button>
@@ -77,8 +85,48 @@ const CategoryList = ({ setEditingCategory }) => {
           </div>
         ))}
       </div>
-    </div>
-  )
-}
 
-export default CategoryList
+      {/* Bootstrap Confirmation Modal */}
+      {categoryToDelete && (
+        <>
+          <div className="modal fade show d-block" tabIndex="-1" role="dialog">
+            <div className="modal-dialog modal-dialog-centered" role="document">
+              <div className="modal-content bg-dark text-light border-secondary">
+                <div className="modal-header border-secondary">
+                  <h5 className="modal-title">Confirm Delete</h5>
+                  <button
+                    type="button"
+                    className="btn-close btn-close-white"
+                    onClick={() => setCategoryToDelete(null)}
+                  ></button>
+                </div>
+                <div className="modal-body">
+                  Are you sure you want to delete <strong>{categoryToDelete.name}</strong>?
+                </div>
+                <div className="modal-footer border-secondary">
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => setCategoryToDelete(null)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-danger"
+                    onClick={confirmDelete}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="modal-backdrop fade show"></div>
+        </>
+      )}
+    </div>
+  );
+};
+
+export default CategoryList;

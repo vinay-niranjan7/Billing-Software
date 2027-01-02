@@ -1,5 +1,5 @@
 import { assets } from "../../assets/assets";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
 import { AppContext } from '../../context/AppContext.jsx'
 import toast from "react-hot-toast";
 import { addCategory, editCategory } from "../../service/CategoryService.js";
@@ -9,9 +9,9 @@ const CategoryForm = ({ editingCategory, setEditingCategory }) => {
     const [loading, setLoading] = useState(false);
     const [image, setImage] = useState(false);
     const [data, setData] = useState({
-        name: "",
-        description: "",
-        bgColor: "#2c2c2c",
+        name: editingCategory?.name || "",
+        description: editingCategory?.description || "",
+        bgColor: editingCategory?.bgColor || "#2c2c2c",
     });
 
     const resetForm = () => {
@@ -22,19 +22,6 @@ const CategoryForm = ({ editingCategory, setEditingCategory }) => {
         });
         setImage(false);
     };
-
-    useEffect(() => {
-        if (editingCategory) {
-            setData({
-                name: editingCategory.name,
-                description: editingCategory.description,
-                bgColor: editingCategory.bgColor,
-            });
-            setImage(false);
-        } else {
-            resetForm();
-        }
-    }, [editingCategory]);
 
     const onChangeHandler = (e) => {
         const value = e.target.value;
